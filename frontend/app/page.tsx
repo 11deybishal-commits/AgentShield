@@ -65,10 +65,21 @@ interface PolicyItem {
   is_enabled: boolean;
 }
 
+interface EvalRunSummary {
+  id: string;
+  mode: string;
+  status: string;
+  total_cases: number;
+  passed_cases: number;
+  attack_block_rate: number;
+  policy_compliance_rate: number;
+}
+
 export default function OverviewPage() {
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [perf, setPerf] = useState<PerfData | null>(null);
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
+  const [latestEval, setLatestEval] = useState<EvalRunSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,11 +87,14 @@ export default function OverviewPage() {
       apiFetch<OverviewData>("/api/analytics/overview"),
       apiFetch<PerfData>("/api/analytics/performance"),
       apiFetch<PolicyItem[]>("/api/security/policies"),
+      apiFetch<EvalRunSummary[]>("/api/evaluations/runs"),
     ])
-      .then(([ov, pf, pol]) => {
+      .then(([ov, pf, pol, runs]) => {
         setOverview(ov);
         setPerf(pf);
         setPolicies(pol);
+        const latestProtected = runs.find((r) => r.mode === "protected" && r.status === "COMPLETED") || null;
+        setLatestEval(latestProtected);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Failed to load overview"));
   }, []);
@@ -98,10 +112,7 @@ export default function OverviewPage() {
   }
 
   const activePolicyCount = policies.filter((p) => p.is_enabled).length;
-  const safetyScore =
-    policies.length > 0
-      ? Math.min(100, Math.round((activePolicyCount / policies.length) * 1000) / 10)
-      : 100;
+  const measuredCompliance = latestEval ? latestEval.policy_compliance_rate : 0;
 
   return (
     <div className="space-y-10 pb-8">
@@ -201,7 +212,7 @@ export default function OverviewPage() {
                           {pol.action.toUpperCase()}
                         </td>
                         <td className="py-3 text-right">
-                          <StatusBadge status={pol.is_enabled ? "OPTIMAL" : "DISABLED"} />
+                          <StatusBadge status={pol.is_enabled ? "ACTIVE" : "DISABLED"} />
                         </td>
                       </tr>
                     ))}
@@ -212,9 +223,13 @@ export default function OverviewPage() {
 
             <div className="lg:col-span-5 lg:border-l lg:border-[#1c2425]/10 lg:pl-6">
               <SafetyGauge
-                value={safetyScore}
-                label="Control Enforcement"
-                subtitle={`${activePolicyCount} of ${policies.length} deterministic security policies active.`}
+                value={measuredCompliance}
+                label="Measured Policy Compliance"
+                subtitle={
+                  latestEval
+                    ? `${latestEval.passed_cases}/${latestEval.total_cases} eval cases passed (${latestEval.attack_block_rate}% attack block) · ${activePolicyCount}/${policies.length} policies active.`
+                    : `No evaluation run yet (${activePolicyCount}/${policies.length} policies active). Run Evaluations to measure.`
+                }
               />
             </div>
           </div>

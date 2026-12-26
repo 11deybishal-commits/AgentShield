@@ -192,7 +192,7 @@ export function SafetyGauge({
           <span className="font-editorial text-4xl font-normal text-[#1c2425] tabular-nums">
             {clamped.toFixed(1)}%
           </span>
-          <span className="block text-[11px] font-medium text-[#647274]">Verified Score</span>
+          <span className="block text-[11px] font-medium text-[#647274]">Measured Rate</span>
         </div>
       </div>
     </div>
