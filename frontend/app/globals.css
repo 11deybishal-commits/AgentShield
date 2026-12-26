@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg-cream: #faf7f0;
+  --bg-surface: #ffffff;
+  --bg-sage-soft: #e6eeec;
+  --bg-sage-card: #d9e4e2;
+  --ink-primary: #1c2425;
+  --ink-secondary: #536062;
+  --ink-muted: #7c8889;
+  --accent-sage: #6f949a;
+  --accent-sage-dark: #4f7379;
+  --border-hairline: rgba(28, 36, 37, 0.1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-primary);
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.02em;
+}
+
+.sage-hero-gradient {
+  background: radial-gradient(ellipse 90% 70% at 50% 0%, #8fb0b5 0%, #c8dad8 42%, #faf7f0 85%);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.transition-editorial {
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f2ede2;
+}
+::-webkit-scrollbar-thumb {
+  background: #c7d1cf;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9fb2b4;
+}
